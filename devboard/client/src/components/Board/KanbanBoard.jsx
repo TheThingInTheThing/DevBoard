@@ -38,6 +38,10 @@ const KanbanBoard = ({ tasks: filteredTasks, onSelectTask, activeCol }) => {
   const getTasksByStatus = (status) =>
     displayedTasks.filter((t) => t.status === status).sort((a, b) => a.order - b.order);
 
+  // When a search/filter matches nothing (or the board is empty) every column is
+  // empty — show an explanation instead of a confusing wall of blank columns.
+  const isEmpty = columns.every((col) => getTasksByStatus(col).length === 0);
+
   const onDragEnd = async (result) => {
     const { destination, source, draggableId } = result;
 
@@ -174,28 +178,36 @@ const KanbanBoard = ({ tasks: filteredTasks, onSelectTask, activeCol }) => {
         </div>
       )}
 
-      <DragDropContext onDragEnd={onDragEnd}>
-        <div className="flex flex-col md:flex-row gap-4 p-4 overflow-x-hidden md:overflow-x-auto overflow-y-auto h-full">
-          {columns.map((col) => (
-            <Column
-              key={col}
-              columnId={col}
-              tasks={getTasksByStatus(col)}
-              onSelectTask={onSelectTask}
-              onAddTask={handleAddTask}
-              isActive={columns.indexOf(col) === activeCol}
-            />
-          ))}
-          <button
-            className="flex"
-            onClick={() => {
-              setShowinput(true);
-            }}
-          >
-            + Add Column
-          </button>
+      {isEmpty ? (
+        <div className="flex flex-col items-center justify-center p-10 text-gray-500">
+          <div className="text-4xl mb-2">🔍</div>
+          <p className="text-lg font-medium text-gray-700">No tasks found!</p>
+          <p className="text-sm">Try a different filter or create a new task</p>
         </div>
-      </DragDropContext>
+      ) : (
+        <DragDropContext onDragEnd={onDragEnd}>
+          <div className="flex flex-col md:flex-row gap-4 p-4 overflow-x-hidden md:overflow-x-auto overflow-y-auto h-full">
+            {columns.map((col) => (
+              <Column
+                key={col}
+                columnId={col}
+                tasks={getTasksByStatus(col)}
+                onSelectTask={onSelectTask}
+                onAddTask={handleAddTask}
+                isActive={columns.indexOf(col) === activeCol}
+              />
+            ))}
+            <button
+              className="flex"
+              onClick={() => {
+                setShowinput(true);
+              }}
+            >
+              + Add Column
+            </button>
+          </div>
+        </DragDropContext>
+      )}
 
       {modalOpen && (
         <TaskModal
