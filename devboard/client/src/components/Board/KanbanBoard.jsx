@@ -38,6 +38,12 @@ const KanbanBoard = ({ tasks: filteredTasks, onSelectTask, activeCol }) => {
   const getTasksByStatus = (status) =>
     displayedTasks.filter((t) => t.status === status).sort((a, b) => a.order - b.order);
 
+  // When a search / filter is active but nothing matches, the board would otherwise
+  // render silent empty columns with zero explanation.
+  const isEmpty = COLUMNS.every(
+    (col) => getTasksByStatus(col).length === 0,
+  );
+
   const onDragEnd = async (result) => {
     const { destination, source, draggableId } = result;
 
@@ -174,6 +180,17 @@ const KanbanBoard = ({ tasks: filteredTasks, onSelectTask, activeCol }) => {
         </div>
       )}
 
+      {isEmpty ? (
+        <div className="flex flex-col items-center justify-center text-center p-10 flex-1">
+          <span className="text-4xl mb-3">🔍</span>
+          <h2 className="text-lg font-semibold text-[#f0f0f0] mb-1">
+            No tasks found!
+          </h2>
+          <p className="text-sm text-[#a0a0a5]">
+            Try a different filter or create a new task
+          </p>
+        </div>
+      ) : (
       <DragDropContext onDragEnd={onDragEnd}>
         <div className="flex flex-col md:flex-row gap-4 p-4 overflow-x-hidden md:overflow-x-auto overflow-y-auto h-full">
           {columns.map((col) => (
@@ -196,6 +213,7 @@ const KanbanBoard = ({ tasks: filteredTasks, onSelectTask, activeCol }) => {
           </button>
         </div>
       </DragDropContext>
+      )}
 
       {modalOpen && (
         <TaskModal
