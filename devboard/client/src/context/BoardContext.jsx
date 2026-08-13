@@ -13,6 +13,7 @@ const BoardContext = createContext();
 export const BoardProvider = ({ children }) => {
   const [allTasks, setAllTasks] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [onlineUsers, setOnlineUsers] = useState(0);
 
@@ -53,6 +54,7 @@ export const BoardProvider = ({ children }) => {
       setAllTasks(data);
     } catch (err) {
       console.error("Error fetching tasks:", err);
+      setError("Cannot connect to server. Please try again!");
     } finally {
       setLoading(false);
     }
@@ -64,6 +66,7 @@ export const BoardProvider = ({ children }) => {
     } else {
       setAllTasks([]);
       setLoading(false);
+      setError(null);
     }
   }, [user]);
 
@@ -191,6 +194,7 @@ export const BoardProvider = ({ children }) => {
       value={{
         tasks,
         loading,
+        error,
         user,
         onlineUsers,
         searchQuery,

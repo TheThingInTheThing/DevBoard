@@ -14,10 +14,12 @@ logout,
 updateTask,
 deleteTask,
 loading,
+error,
 searchQuery,
 setSearchQuery,
 tasks,
 addTask,
+fetchTasks,
 activeTag,
 setActiveTag,
 } = useBoard();
@@ -116,6 +118,34 @@ return (
 <div className="flex items-center justify-center min-h-screen">
 
 Loading...
+
+</div>
+
+);
+
+}
+
+if (error) {
+
+return (
+
+<div className="flex flex-col items-center justify-center min-h-screen text-[#555]">
+
+<span className="text-5xl mb-4">🔌</span>
+
+<p className="text-sm text-red-400">{error}</p>
+
+<button
+
+onClick={fetchTasks}
+
+className="mt-4 text-xs text-purple-400 hover:text-purple-300 underline"
+
+>
+
+Try again
+
+</button>
 
 </div>
 
@@ -251,6 +281,7 @@ beta
 <span className="text-sm text-[#a0a0a5]">
 🟢 {onlineUsers} online
 </span>
+
 
 
 <span className="text-sm text-[#a0a0a5]">
