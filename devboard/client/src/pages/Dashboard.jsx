@@ -4,8 +4,11 @@ import PomodoroTimer from "../components/Pomodoro/PomodoroTimer";
 import TaskModal from "../components/Task/TaskModal";
 import Heatmap from "../components/Heatmap/Heatmap";
 import { useBoard } from "../context/BoardContext";
+import { io } from "socket.io-client";
 
 const Dashboard = () => {
+
+const [onlineUsers, setOnlineUsers] = useState(0);
 
 const {
 user,
@@ -101,6 +104,13 @@ useEffect(() => {
   return () => {
     window.removeEventListener("keydown", handler);
   };
+}, []);
+
+// Live online-user count via the existing Socket.io server
+useEffect(() => {
+  const socket = io("http://localhost:5000");
+  socket.on("users:online", (count) => setOnlineUsers(count));
+  return () => socket.disconnect();
 }, []);
 
 
@@ -315,6 +325,10 @@ className="bg-[var(--bg-primary)] border border-[var(--border-primary)] rounded-
 
 <span>
 👋 {user?.name}
+</span>
+
+<span className="flex items-center gap-1 text-[11px] text-[#4ade80]">
+🟢 {onlineUsers} online
 </span>
 
 

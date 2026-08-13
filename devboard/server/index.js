@@ -36,8 +36,20 @@ app.use("/api/ai", require("./routes/ai"));
 
 app.get("/", (req, res) => res.json({ message: "DevBoard API running 🚀" }));
 
+// Track how many clients are currently connected so the board can show
+// how many users are online at a glance.
+let onlineCount = 0;
+
 io.on("connection", (socket) => {
-  console.log("client connected:", socket.id);
+  onlineCount++;
+  io.emit("users:online", onlineCount);
+  console.log("client connected:", socket.id, "| online:", onlineCount);
+
+  socket.on("disconnect", () => {
+    onlineCount = Math.max(0, onlineCount - 1);
+    io.emit("users:online", onlineCount);
+    console.log("client disconnected:", socket.id, "| online:", onlineCount);
+  });
 });
 
 mongoose
