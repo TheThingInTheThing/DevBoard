@@ -252,6 +252,23 @@ beta
 🟢 {onlineUsers} online
 </span>
 
+{(() => {
+const total = tasks.length;
+const done = tasks.filter(t => t.status === "done").length;
+const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+return (
+  <div className="flex items-center gap-2 text-xs text-[#888]">
+    <div className="w-20 h-1.5 bg-[#2a2a2f] rounded-full">
+      <div
+        className="h-full bg-purple-500 rounded-full transition-all"
+        style={{ width: `${percent}%` }}
+      />
+    </div>
+    <span>{percent}% done</span>
+  </div>
+);
+})()}
+
 
 <span className="text-sm text-[#a0a0a5]">
 
