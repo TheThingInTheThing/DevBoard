@@ -79,6 +79,8 @@ const TaskCard = ({ task, index, onSelect }) => {
   today.setHours(0, 0, 0, 0);
   const dueDate = new Date(task.dueDate);
   const isOverdue = task.dueDate && dueDate < today && task.status !== "done";
+  const isDueToday =
+    task.dueDate && dueDate.toDateString() === today.toDateString();
   // const isOverdue = task.dueDate && new Date(task.dueDate) < new Date() && task.status !== "Done";
   // ------------------
 
@@ -105,7 +107,7 @@ const TaskCard = ({ task, index, onSelect }) => {
 
           {/* GitHub issue link */}
           {task.githubIssueUrl && (
-            
+            <a
               href={task.githubIssueUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -244,10 +246,19 @@ const TaskCard = ({ task, index, onSelect }) => {
           {task.dueDate && (
             <div
               className={`mt-2 text-[10px] ${
-                isOverdue ? "text-red-400" : "text-[#888]"
+                isOverdue
+                  ? "text-red-400"
+                  : isDueToday
+                    ? "text-yellow-400"
+                    : "text-[#888]"
               }`}
             >
               📅 {new Date(task.dueDate).toLocaleDateString()}
+              {isDueToday && (
+                <span className="ml-1.5 px-1.5 py-0.5 rounded bg-yellow-500/20 text-yellow-400 font-medium">
+                  📅 due today
+                </span>
+              )}
             </div>
           )}
 
@@ -294,7 +305,6 @@ const TaskCard = ({ task, index, onSelect }) => {
                 {task.assignee.name[0].toUpperCase()}
               </div>
             )}
-          </div>
           </div>
 
           {/* Last updated */}
